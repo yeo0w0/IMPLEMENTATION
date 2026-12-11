@@ -26,3 +26,15 @@ test("rejects stock overflow and numbers outside safe integer range", () => {
   assert.equal(canAddCartQuantity(1, 1, Number.MAX_SAFE_INTEGER + 1), false);
   assert.equal(canAddCartQuantity(0, Number.MAX_SAFE_INTEGER + 1, Number.MAX_SAFE_INTEGER + 1), false);
 });
+
+test("rejects exhausted stock and malformed stock values", () => {
+  assert.equal(canAddCartQuantity(0, 1, 0), false);
+  assert.equal(canAddCartQuantity(3, 1, 3), false);
+  assert.equal(canAddCartQuantity(0, 1, 1.5), false);
+  assert.equal(canAddCartQuantity(0, 1, Infinity), false);
+});
+
+test("allows exact stock boundary and safe integer upper boundary", () => {
+  assert.equal(canAddCartQuantity(0, 1, 1), true);
+  assert.equal(canAddCartQuantity(Number.MAX_SAFE_INTEGER - 1, 1, Number.MAX_SAFE_INTEGER), true);
+});
