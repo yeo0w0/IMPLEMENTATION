@@ -1,5 +1,6 @@
 import mongoose, { type Types } from "mongoose";
 import { CommerceError } from "@/lib/commerce-error";
+import { canAddCartQuantity } from "@/lib/cart-quantity";
 import { connectDB } from "@/lib/mongodb";
 import { isMarathonProduct, popupProductDisplayName } from "@/lib/marathon-products";
 import { getPopupAccountAccess, requirePopupPurchase } from "@/lib/popup-access";
@@ -64,7 +65,7 @@ export async function addCartItemsInSession(
     if (!product) throw new CommerceError("판매가 종료된 상품이 있습니다.");
     const existing = cart.items.find((item) => item.productId.equals(productId));
     const nextQty = (existing?.qty ?? 0) + qty;
-    if (nextQty > product.stock) throw new CommerceError(popupProductDisplayName(String(productId), product.name) + "의 주문 수량이 현재 재고보다 많습니다.");
+    if (!canAddCartQuantity(existing?.qty ?? 0, qty, product.stock)) throw new CommerceError(popupProductDisplayName(String(productId), product.name) + "의 주문 수량이 현재 재고보다 많습니다.");
     if (existing) existing.qty = nextQty;
     else cart.items.push({ productId, qty });
   }
