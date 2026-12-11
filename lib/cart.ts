@@ -39,6 +39,9 @@ export async function getCartDetails(userId: string) {
 }
 
 export async function addCartItem(userId: string, productId: Types.ObjectId, qty: number) {
+  if (!Number.isSafeInteger(qty) || qty < 1) {
+    throw new CommerceError("장바구니 수량이 올바르지 않습니다.");
+  }
   await Cart.updateOne({ userId }, { $setOnInsert: { items: [] } }, { upsert: true });
   const session = await mongoose.startSession();
   try {
